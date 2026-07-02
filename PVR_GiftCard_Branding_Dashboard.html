@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>PVR INOX — Co-Branded Gift Card Calculator</title>
+<style>
+  :root{
+    --paper:#faf6ec;
+    --paper-2:#ffffff;
+    --ink:#2a2116;
+    --ink-soft:#6b6152;
+    --gold:#b8860b;
+    --gold-deep:#8a6508;
+    --gold-wash:rgba(184,134,11,0.10);
+    --maroon:#93273a;
+    --maroon-wash:rgba(147,39,58,0.08);
+    --green:#3f7a4e;
+    --green-wash:rgba(63,122,78,0.10);
+    --line: rgba(184,134,11,0.28);
+    --font-display: Georgia, 'Times New Roman', serif;
+    --font-body: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+    --font-mono: 'Courier New', Courier, monospace;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(circle at 12% -10%, var(--gold-wash), transparent 42%),
+      radial-gradient(circle at 100% 0%, var(--maroon-wash), transparent 38%),
+      var(--paper);
+    color:var(--ink);
+    font-family:var(--font-body);
+    padding:32px 20px 80px;
+  }
+  .wrap{max-width:960px;margin:0 auto;}
+
+  /* ---- Header / stub ---- */
+  .stub{
+    position:relative;
+    border:1px solid var(--line);
+    background:var(--paper-2);
+    box-shadow:0 1px 3px rgba(42,33,22,0.06);
+    padding:32px 34px 26px;
+    border-radius:3px;
+    overflow:hidden;
+  }
+  .stub::before{
+    content:"";
+    position:absolute; inset:8px;
+    border:1px dashed var(--line);
+    pointer-events:none;
+  }
+  .eyebrow{
+    font-family:var(--font-mono);
+    letter-spacing:.2em;
+    font-size:11px;
+    color:var(--gold-deep);
+    text-transform:uppercase;
+    margin:0 0 10px;
+  }
+  h1{
+    font-family:var(--font-display);
+    font-weight:400;
+    font-size:32px;
+    margin:0 0 6px;
+    color:var(--ink);
+  }
+  h1 em{ color:var(--maroon); font-style:normal; }
+  .sub{
+    color:var(--ink-soft);
+    font-size:14.5px;
+    max-width:640px;
+    line-height:1.55;
+    margin:0;
+  }
+
+  /* ---- Input row ---- */
+  .inputs{
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+    gap:16px;
+    margin-top:24px;
+  }
+  .field{
+    border:1px solid var(--line);
+    background:var(--gold-wash);
+    padding:14px 16px;
+    border-radius:3px;
+  }
+  .field label{
+    display:block;
+    font-family:var(--font-mono);
+    font-size:10.5px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--gold-deep);
+    margin-bottom:8px;
+  }
+  .field .row{ display:flex; align-items:baseline; gap:6px; }
+  .field .row span{ color:var(--ink-soft); font-size:15px;}
+  input[type=number]{
+    width:100%;
+    background:transparent;
+    border:none;
+    border-bottom:1px solid var(--ink-soft);
+    color:var(--ink);
+    font-family:var(--font-display);
+    font-size:26px;
+    padding:2px 0 6px;
+    outline:none;
+  }
+  input[type=number]:focus{ border-bottom-color:var(--maroon); }
+  .hint{ font-size:11.5px; color:var(--ink-soft); margin-top:6px; }
+  .hint.slab{ color:var(--gold-deep); font-family:var(--font-mono); letter-spacing:.02em; }
+  .hint.error{ color:var(--maroon); font-weight:bold; }
+  .placeholder-note{
+    font-size:14.5px;
+    color:var(--ink-soft);
+    font-style:italic;
+  }
+
+  /* ---- toggle button ---- */
+  .toggle-row{
+    margin-top:22px;
+    display:flex; justify-content:flex-end;
+  }
+  .toggle-btn{
+    font-family:var(--font-mono);
+    font-size:11px;
+    letter-spacing:.1em;
+    text-transform:uppercase;
+    color:var(--maroon);
+    background:var(--maroon-wash);
+    border:1px solid var(--maroon);
+    padding:9px 16px;
+    border-radius:3px;
+    cursor:pointer;
+    transition:background .15s ease;
+  }
+  .toggle-btn:hover{ background:rgba(147,39,58,0.16); }
+  .toggle-btn:focus-visible{ outline:2px solid var(--maroon); outline-offset:2px; }
+
+  /* ---- Best tier hero ---- */
+  .best-card{
+    margin-top:22px;
+    border:1px solid var(--line);
+    background:linear-gradient(180deg, #fffdf8, var(--paper-2));
+    padding:30px 32px;
+    border-radius:3px;
+    box-shadow:0 1px 3px rgba(42,33,22,0.06);
+  }
+  .best-card .eyebrow2{
+    font-family:var(--font-mono);
+    font-size:10.5px;
+    letter-spacing:.16em;
+    text-transform:uppercase;
+    color:var(--green);
+    margin:0 0 10px;
+  }
+  .best-card h2{
+    font-family:var(--font-display);
+    font-weight:400;
+    font-size:26px;
+    margin:0 0 10px;
+    color:var(--maroon);
+  }
+  .best-card p{
+    font-size:15.5px;
+    line-height:1.65;
+    color:var(--ink);
+    margin:0;
+  }
+  .best-card p b{ color:var(--ink); }
+
+  /* ---- Section headers ---- */
+  .section{ margin-top:26px; }
+  .section-head{
+    display:flex; align-items:baseline; justify-content:space-between;
+    border-bottom:1px solid var(--line);
+    padding-bottom:8px;
+    margin-bottom:16px;
+  }
+  .section-head h2{
+    font-family:var(--font-display);
+    font-weight:400;
+    font-size:18px;
+    margin:0;
+    color:var(--ink);
+  }
+  .section-head .tag{
+    font-family:var(--font-mono);
+    font-size:10px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--maroon);
+  }
+
+  #internalPanel{ display:none; }
+  #internalPanel.show{ display:block; }
+
+  /* ---- Internal calc grid ---- */
+  .calc-grid{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:1px;
+    background:var(--line);
+    border:1px solid var(--line);
+    border-radius:3px;
+    overflow:hidden;
+  }
+  .calc-cell{
+    background:var(--paper-2);
+    padding:16px 14px;
+  }
+  .calc-cell .k{
+    font-family:var(--font-mono);
+    font-size:10px;
+    letter-spacing:.1em;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+    margin-bottom:8px;
+  }
+  .calc-cell .v{
+    font-family:var(--font-display);
+    font-size:20px;
+    color:var(--ink);
+  }
+  .calc-cell .v.gold{ color:var(--gold-deep); }
+
+  /* ---- Table ---- */
+  table{ width:100%; border-collapse:collapse; font-size:13.5px; margin-top:18px;}
+  thead th{
+    text-align:left;
+    font-family:var(--font-mono);
+    font-size:10px;
+    letter-spacing:.1em;
+    text-transform:uppercase;
+    color:var(--gold-deep);
+    border-bottom:1px solid var(--line);
+    padding:0 10px 10px 0;
+    font-weight:400;
+  }
+  tbody td{
+    padding:11px 10px 11px 0;
+    border-bottom:1px solid rgba(184,134,11,0.14);
+    color:var(--ink);
+  }
+  tbody tr.selected{ background:var(--green-wash); }
+  tbody tr.selected td:first-child{ font-weight:bold; color:var(--green); }
+  tbody tr.unaffordable td{ color:var(--ink-soft); }
+  td.num, th.num{ text-align:right; font-family:var(--font-mono); }
+  .status-ok{ color:var(--green); font-family:var(--font-mono); font-size:11.5px; }
+  .status-no{ color:var(--ink-soft); font-family:var(--font-mono); font-size:11.5px; }
+
+  /* ---- Variance strip ---- */
+  .variance{
+    margin-top:18px;
+    display:flex; align-items:center; gap:14px;
+    padding:14px 18px;
+    border:1px solid var(--line);
+    border-left:4px solid var(--green);
+    background:var(--paper-2);
+    border-radius:3px;
+  }
+  .variance.warn{ border-left-color:var(--gold); }
+  .variance .label{ font-family:var(--font-mono); font-size:10.5px; letter-spacing:.1em; text-transform:uppercase; color:var(--ink-soft); }
+  .variance .amt{ font-family:var(--font-display); font-size:19px; color:var(--ink); }
+  .variance .amt.loss{ color:var(--maroon); }
+  .variance .amt.surplus{ color:var(--green); }
+  .cap-warning{
+    margin-top:14px;
+    padding:12px 16px;
+    border:1px solid var(--maroon);
+    background:var(--maroon-wash);
+    color:var(--maroon);
+    font-size:12.5px;
+    border-radius:3px;
+    font-family:var(--font-mono);
+  }
+
+  /* ---- Tier options table (shared client/internal) ---- */
+  .rec-line{ display:block; font-size:11.5px; color:var(--ink-soft); margin-top:2px; }
+  .rec-line.na{ font-style:italic; }
+  .cov-pct{ font-family:var(--font-display); font-size:15px; color:var(--ink); }
+  .cov-count{ display:block; font-size:11px; color:var(--ink-soft); }
+  .cov-done{ color:var(--green); font-family:var(--font-mono); font-size:12px; }
+  td.rec-cell{ min-width:170px; }
+
+  footer{
+    margin-top:36px;
+    text-align:center;
+    font-family:var(--font-mono);
+    font-size:10.5px;
+    letter-spacing:.1em;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+  }
+
+  @media (max-width:700px){
+    .inputs{grid-template-columns:1fr !important;}
+    .calc-grid{grid-template-columns:repeat(2,1fr);}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="stub">
+    <p class="eyebrow">Corporate Alliances &amp; Bulk Booking · Gift Cards &amp; Vouchers</p>
+    <h1>Co-Branded Gift Card <em>Break-Even</em> Calculator</h1>
+    <p class="sub">Enter the order size and card denomination. The tool converts the discount slab into physical branding — box, sleeve, jacket — so the client sees value, not a discount line.</p>
+
+    <div class="inputs" style="grid-template-columns:1fr 1fr 1fr;">
+      <div class="field">
+        <label for="qty">Number of gift cards</label>
+        <div class="row"><input type="number" id="qty" value="3000" step="1"></div>
+        <p class="hint" id="qtyHint">Minimum order: 3,000 cards</p>
+        <p class="hint slab" id="slabHint"></p>
+      </div>
+      <div class="field">
+        <label for="denom">Denomination per card (₹)</label>
+        <div class="row"><span>₹</span><input type="number" id="denom" value="1000" step="1"></div>
+        <p class="hint">Value loaded on each card</p>
+      </div>
+      <div class="field">
+        <label for="lossCap">Acceptable loss (max %)</label>
+        <div class="row"><input type="number" id="lossCap" value="10" step="1"><span>%</span></div>
+        <p class="hint">Max loss vs. discount budget we'll bear</p>
+      </div>
+    </div>
+
+    <div class="toggle-row">
+      <button class="toggle-btn" id="toggleBtn" aria-expanded="false">Show internal working (staff only)</button>
+    </div>
+  </div>
+
+  <!-- CLIENT FACING -->
+  <div class="best-card">
+    <p class="eyebrow2">Best branding tier for this order</p>
+    <h2 id="bestTierName"></h2>
+    <p id="clientBox"></p>
+  </div>
+
+  <div class="section">
+    <div class="section-head">
+      <h2>Branding tier options for this order</h2>
+      <span class="tag" style="color:var(--gold-deep);">Share with client</span>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>Tier</th>
+          <th class="num">Rate / card</th>
+          <th class="num">Cost for full order</th>
+          <th class="num">Coverage at current order</th>
+          <th class="num">Path to 100% coverage</th>
+        </tr>
+      </thead>
+      <tbody id="clientTierBody"></tbody>
+    </table>
+  </div>
+
+  <!-- INTERNAL (hidden by default) -->
+  <div id="internalPanel">
+    <div class="section">
+      <div class="section-head">
+        <h2>Internal working</h2>
+        <span class="tag">Do not disclose to client</span>
+      </div>
+      <div class="calc-grid" id="calcGrid"></div>
+    </div>
+
+    <div class="section">
+      <div class="section-head">
+        <h2>Tier feasibility within loss cap</h2>
+        <span class="tag">Cost basis — internal</span>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Tier</th>
+            <th class="num">Rate / card</th>
+            <th class="num">Cost for full order</th>
+            <th class="num">Coverage at current order</th>
+            <th class="num">Path to 100% coverage</th>
+            <th class="num">Loss-cap status</th>
+          </tr>
+        </thead>
+        <tbody id="allocBody"></tbody>
+      </table>
+
+      <div class="variance" id="varianceBox">
+        <span class="label" id="varianceLabel">Variance vs. discount budget</span>
+        <span class="amt" id="varianceAmt"></span>
+      </div>
+      <div class="cap-warning" id="capWarning" style="display:none;"></div>
+    </div>
+  </div>
+
+  <footer>PVR INOX · Corporate Alliances internal tool · figures per uploaded rate card</footer>
+</div>
+
+<script>
+const QTY   = [3000,3500,4000,4500,5000,6000,7000,8000,9000,10000,20000,25000,30000];
+const BOX_ONLY   = [200,190,180,170,160,150,140,130,120,110,100,100,100];
+const BOX_FULL   = [225,213.75,203.275,192.8095,182.35331,171.9062438,161.468118924,151.03875654552,140.6179814146096,130.2056217863174,119.80150935059106,119.40547916357923,119.01736958030764];
+const BOX_HALF   = [215,204.7,194.406,184.11787999999999,173.8355224,163.55881195199999,153.28763571296,143.0218829987008,132.7614453387268,122.50621643195224,112.2560921033132,112.01097026124694,111.77075085602199];
+const JACKET     = [15,14.7,14.405999999999999,14.117879999999998,13.835522399999997,13.558811951999997,13.287635712959997,13.021882998700796,12.76144533872678,12.506216431952245,12.2560921033132,12.010970261246936,11.770750856021996];
+const JACKET_GC  = [33,32.339999999999996,31.693199999999997,31.059336,30.438149279999998,29.829386294399995,29.232798568511996,28.648142597141756,28.07517974519892,27.51367615029494,26.963402627289042,26.42413457474326,25.895651883248394];
+
+const DV_THRESH = [100000,300000,500000,800000,1000000,2000000,3000000,4000000,5000000,10000000,20000000,25000000,40000000];
+const DV_PCT    = [0.03,0.05,0.06,0.07,0.08,0.09,0.10,0.11,0.12,0.13,0.15,0.17,0.20];
+
+function bracketIndex(arr, value){
+  let idx = 0;
+  for(let i=0;i<arr.length;i++){ if(value >= arr[i]) idx = i; else break; }
+  return idx;
+}
+function inr(n, decimals=0){
+  return '₹' + Number(n).toLocaleString('en-IN', {maximumFractionDigits:decimals, minimumFractionDigits:decimals});
+}
+
+// Minimum qty (denom held fixed) at which `rateArr` tier becomes fully self-funded by the discount budget.
+// Searches QTY brackets from the current one upward; returns null if unreachable even at max scale.
+function minQtyForTier(rateArr, denom, currentQty){
+  const i0 = bracketIndex(QTY, currentQty);
+  for(let i=i0; i<QTY.length; i++){
+    const rate_i = rateArr[i];
+    const neededPct = rate_i/denom;
+    let j = -1;
+    for(let k=0;k<DV_PCT.length;k++){ if(DV_PCT[k] >= neededPct){ j = k; break; } }
+    if(j === -1) continue;
+    const minGc = DV_THRESH[j];
+    const minQtyFromGc = Math.ceil(minGc/denom);
+    const lower = QTY[i];
+    const upper = i < QTY.length-1 ? QTY[i+1]-1 : Infinity;
+    const candidate = Math.max(lower, minQtyFromGc, currentQty+1);
+    if(candidate <= upper) return candidate;
+  }
+  return null;
+}
+
+// Minimum denom (qty held fixed) at which the tier (fixed rate, since qty is constant) becomes fully self-funded.
+function minDenomForTier(rateFixed, qty, currentDenom){
+  const d0 = bracketIndex(DV_THRESH, qty*currentDenom);
+  let best = null;
+  for(let j=d0; j<DV_THRESH.length; j++){
+    const pct = DV_PCT[j];
+    const neededDenom = rateFixed/pct;
+    const minGc = DV_THRESH[j];
+    const minDenomFromGc = minGc/qty;
+    const candidate = Math.max(neededDenom, minDenomFromGc, currentDenom+1);
+    const upperGc = j < DV_THRESH.length-1 ? DV_THRESH[j+1]-1 : Infinity;
+    const upperDenom = upperGc/qty;
+    if(candidate <= upperDenom){
+      if(best === null || candidate < best) best = candidate;
+    }
+  }
+  return best === null ? null : Math.ceil(best);
+}
+
+function readQty(){
+  const raw = document.getElementById('qty').value.trim();
+  if(raw === '') return {state:'empty'};
+  const num = Number(raw);
+  if(isNaN(num)) return {state:'invalid'};
+  if(num < 3000) return {state:'toolow', num};
+  return {state:'ok', num: Math.round(num)};
+}
+function readDenom(){
+  const raw = document.getElementById('denom').value.trim();
+  if(raw === '') return {state:'empty'};
+  const num = Number(raw);
+  if(isNaN(num) || num <= 0) return {state:'invalid'};
+  return {state:'ok', num: Math.round(num)};
+}
+function readLossCap(){
+  const raw = document.getElementById('lossCap').value.trim();
+  if(raw === '') return {state:'empty'};
+  const num = Number(raw);
+  if(isNaN(num) || num < 0) return {state:'invalid'};
+  return {state:'ok', num};
+}
+
+function compute(qty, denom, lossCapPct){
+  const qIdx = bracketIndex(QTY, qty);
+  const lo = QTY[qIdx];
+  const hi = qIdx < QTY.length-1 ? QTY[qIdx+1]-1 : null;
+  document.getElementById('slabHint').textContent =
+    hi ? `Rate slab applied: ${lo.toLocaleString('en-IN')}–${hi.toLocaleString('en-IN')} cards` : `Rate slab applied: ${lo.toLocaleString('en-IN')}+ cards`;
+  document.getElementById('slabHint').style.display = 'block';
+
+  const gcValue = qty * denom;
+  const dIdx = bracketIndex(DV_THRESH, gcValue);
+  const discountPct = DV_PCT[dIdx];
+  const discountAmt = gcValue * discountPct;
+  const tolerance = discountAmt * (1 + lossCapPct/100);
+
+  const COMPLETE_ARR = BOX_FULL.map((v,i)=> v + JACKET_GC[i]);
+  const tiers = [
+    {key:'complete', label:'Complete Branding Package', rateArr:COMPLETE_ARR, note:'Box + Full Sleeve + Jacket + GC branding'},
+    {key:'full',     label:'Full Sleeve Branding',       rateArr:BOX_FULL, note:'Box + Full Sleeve'},
+    {key:'half',     label:'Half Sleeve Branding',       rateArr:BOX_HALF, note:'Box + Half Sleeve'},
+    {key:'box',      label:'Card Box Only',              rateArr:BOX_ONLY, note:'Plain branded box'},
+    {key:'jacket',   label:'Card Jacket Only',           rateArr:JACKET,   note:'Envelope-style, no box'},
+  ];
+  tiers.forEach(t=>{
+    t.rate = t.rateArr[qIdx];
+    t.costAll = t.rate*qty;
+    t.withinCap = t.costAll <= tolerance;
+  });
+
+  let bestIdx = -1;
+  for(let i=0;i<tiers.length;i++){ if(tiers[i].withinCap){ bestIdx = i; break; } }
+
+  let capExceeded = false;
+  if(bestIdx === -1){
+    bestIdx = tiers.length - 1;
+    capExceeded = true;
+  }
+
+  // coverage + recommendations for every tier
+  tiers.forEach((t,i)=>{
+    if(i >= bestIdx){
+      t.fullyCovered = true;
+      t.coveragePct = 100;
+      t.coverageCount = qty;
+    } else {
+      t.fullyCovered = false;
+      t.coveragePct = Math.min(99.9, discountAmt/t.costAll*100);
+      t.coverageCount = Math.min(qty, Math.floor(discountAmt/t.rate));
+      t.recQty = minQtyForTier(t.rateArr, denom, qty);
+      t.recDenom = minDenomForTier(t.rate, qty, denom);
+    }
+  });
+
+  const selected = tiers[bestIdx];
+  const totalCost = selected.costAll;
+  const variance = discountAmt - totalCost; // positive = surplus, negative = loss
+  const lossAmt = variance < 0 ? -variance : 0;
+  const surplusAmt = variance > 0 ? variance : 0;
+  const lossPctActual = discountAmt>0 ? (lossAmt/discountAmt*100) : 0;
+
+  return {qty, denom, gcValue, discountPct, discountAmt, tiers, bestIdx, totalCost, variance, lossAmt, surplusAmt, lossPctActual, capExceeded, gcAfterDiscount: gcValue-discountAmt};
+}
+
+function render(){
+  const qtyRes = readQty();
+  const denomRes = readDenom();
+  const lossRes = readLossCap();
+  const qtyHint = document.getElementById('qtyHint');
+  const slabHint = document.getElementById('slabHint');
+
+  function showPlaceholder(msg){
+    slabHint.style.display = 'none';
+    document.getElementById('bestTierName').textContent = '—';
+    document.getElementById('clientBox').innerHTML = msg;
+    clearInternalPanel();
+  }
+
+  if(qtyRes.state === 'empty'){
+    qtyHint.textContent = 'Enter the number of gift cards (minimum 3,000).';
+    qtyHint.classList.remove('error');
+    showPlaceholder('Enter a valid number of cards and a denomination to see the recommended branding tier.');
+    return;
+  }
+  if(qtyRes.state === 'invalid'){
+    qtyHint.textContent = 'Enter a valid number.';
+    qtyHint.classList.add('error');
+    showPlaceholder('Enter a valid number of cards and a denomination to see the recommended branding tier.');
+    return;
+  }
+  if(qtyRes.state === 'toolow'){
+    qtyHint.textContent = `Minimum order is 3,000 cards — you entered ${qtyRes.num.toLocaleString('en-IN')}.`;
+    qtyHint.classList.add('error');
+    document.getElementById('bestTierName').textContent = 'Order below minimum';
+    slabHint.style.display = 'none';
+    document.getElementById('clientBox').innerHTML = 'This order does not meet the 3,000-card minimum for co-branded gift cards.';
+    clearInternalPanel();
+    return;
+  }
+  qtyHint.textContent = 'Minimum order: 3,000 cards';
+  qtyHint.classList.remove('error');
+
+  if(denomRes.state !== 'ok'){
+    showPlaceholder('Enter a denomination greater than ₹0 to see the recommended branding tier.');
+    return;
+  }
+  if(lossRes.state !== 'ok'){
+    showPlaceholder('Enter a valid acceptable-loss percentage (0 or above).');
+    return;
+  }
+
+  const r = compute(qtyRes.num, denomRes.num, lossRes.num);
+
+  document.getElementById('calcGrid').innerHTML = [
+    ['GC Value (Qty × Denom)', inr(r.gcValue)],
+    ['Discount slab applied', (r.discountPct*100).toFixed(0)+'%'],
+    ['Discount amount (branding budget)', inr(r.discountAmt), true],
+    ['GC value after discount', inr(r.gcAfterDiscount)],
+  ].map(c=> `<div class="calc-cell"><div class="k">${c[0]}</div><div class="v${c[2]?' gold':''}">${c[1]}</div></div>`).join('');
+
+  function coverageCell(t){
+    if(t.fullyCovered){
+      return `<span class="cov-done">✓ 100% · all ${r.qty.toLocaleString('en-IN')} cards</span>`;
+    }
+    return `<span class="cov-pct">${t.coveragePct.toFixed(1)}%</span><span class="cov-count">${t.coverageCount.toLocaleString('en-IN')} of ${r.qty.toLocaleString('en-IN')} cards</span>`;
+  }
+  function recCell(t){
+    if(t.fullyCovered) return '—';
+    const parts = [];
+    if(t.recQty){
+      parts.push(`<span class="rec-line">+${(t.recQty-r.qty).toLocaleString('en-IN')} cards → ${t.recQty.toLocaleString('en-IN')} total</span>`);
+    } else {
+      parts.push(`<span class="rec-line na">Not reachable by card count alone</span>`);
+    }
+    if(t.recDenom){
+      parts.push(`<span class="rec-line">+${inr(t.recDenom-r.denom)}/card → ${inr(t.recDenom)}/card</span>`);
+    } else {
+      parts.push(`<span class="rec-line na">Not reachable by denomination alone</span>`);
+    }
+    return parts.join('');
+  }
+
+  // client-facing table — no loss-cap language
+  document.getElementById('clientTierBody').innerHTML = r.tiers.map((t,i)=>
+    `<tr class="${i===r.bestIdx?'selected':''}">
+      <td>${t.label}<br><span style="color:var(--ink-soft);font-size:11.5px">${t.note}</span>${i===r.bestIdx?'<br><span class="cov-done">✓ Recommended for this order</span>':''}</td>
+      <td class="num">${inr(t.rate,2)}</td>
+      <td class="num">${inr(t.costAll)}</td>
+      <td class="num">${coverageCell(t)}</td>
+      <td class="num rec-cell">${recCell(t)}</td>
+    </tr>`
+  ).join('');
+
+  // internal table — same data plus loss-cap status
+  document.getElementById('allocBody').innerHTML = r.tiers.map((t,i)=>
+    `<tr class="${i===r.bestIdx?'selected':(t.withinCap?'':'unaffordable')}">
+      <td>${t.label}<br><span style="color:var(--ink-soft);font-size:11.5px">${t.note}</span></td>
+      <td class="num">${inr(t.rate,2)}</td>
+      <td class="num">${inr(t.costAll)}</td>
+      <td class="num">${coverageCell(t)}</td>
+      <td class="num rec-cell">${recCell(t)}</td>
+      <td class="num">${i===r.bestIdx? '<span class="status-ok">✓ Selected</span>' : (t.withinCap? '<span class="status-ok">Within loss cap</span>' : '<span class="status-no">Exceeds loss cap</span>')}</td>
+    </tr>`
+  ).join('');
+
+  const varianceBox = document.getElementById('varianceBox');
+  const varianceAmt = document.getElementById('varianceAmt');
+  const varianceLabel = document.getElementById('varianceLabel');
+  if(r.lossAmt > 0){
+    varianceLabel.textContent = 'Loss to bear (accepted)';
+    varianceAmt.textContent = `${inr(r.lossAmt)} (${r.lossPctActual.toFixed(1)}% of budget)`;
+    varianceAmt.className = 'amt loss';
+    varianceBox.style.borderLeftColor = 'var(--maroon)';
+  } else if(r.surplusAmt > 0){
+    varianceLabel.textContent = 'Surplus (pass on as additional discount)';
+    varianceAmt.textContent = `${inr(r.surplusAmt)} unused`;
+    varianceAmt.className = 'amt surplus';
+    varianceBox.style.borderLeftColor = 'var(--green)';
+  } else {
+    varianceLabel.textContent = 'Variance vs. discount budget';
+    varianceAmt.textContent = 'Exact break-even';
+    varianceAmt.className = 'amt';
+    varianceBox.style.borderLeftColor = 'var(--green)';
+  }
+
+  const capWarning = document.getElementById('capWarning');
+  if(r.capExceeded){
+    capWarning.style.display = 'block';
+    capWarning.textContent = `⚠ Even the cheapest tier (${r.tiers[r.tiers.length-1].label}) exceeds the ${document.getElementById('lossCap').value}% acceptable-loss cap. All cards are still branded, but this deal sits outside policy — consider renegotiating denomination or minimum order.`;
+  } else {
+    capWarning.style.display = 'none';
+  }
+
+  const t = r.tiers[r.bestIdx];
+  document.getElementById('bestTierName').textContent = t.label;
+  let msg = `Every one of the <b>${r.qty.toLocaleString('en-IN')} gift cards</b> (₹${r.denom.toLocaleString('en-IN')} each) will receive <b>${t.label}</b> — ${t.note}.`;
+  if(r.surplusAmt > 0.5){
+    msg += ` In addition, an extra cash discount of <b>${inr(r.surplusAmt)}</b> applies on top of the branding.`;
+  }
+  document.getElementById('clientBox').innerHTML = msg;
+}
+
+function clearInternalPanel(){
+  document.getElementById('calcGrid').innerHTML = '';
+  document.getElementById('allocBody').innerHTML = '';
+  document.getElementById('clientTierBody').innerHTML = '';
+  document.getElementById('varianceAmt').textContent = '—';
+  document.getElementById('varianceLabel').textContent = 'Variance vs. discount budget';
+  document.getElementById('varianceAmt').className = 'amt';
+  document.getElementById('varianceBox').style.borderLeftColor = 'var(--green)';
+  document.getElementById('capWarning').style.display = 'none';
+}
+
+document.getElementById('qty').addEventListener('input', render);
+document.getElementById('denom').addEventListener('input', render);
+document.getElementById('lossCap').addEventListener('input', render);
+
+const toggleBtn = document.getElementById('toggleBtn');
+const panel = document.getElementById('internalPanel');
+toggleBtn.addEventListener('click', ()=>{
+  const showing = panel.classList.toggle('show');
+  toggleBtn.textContent = showing ? 'Hide internal working (staff only)' : 'Show internal working (staff only)';
+  toggleBtn.setAttribute('aria-expanded', showing);
+});
+
+render();
+</script>
+</body>
+</html>
